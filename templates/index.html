@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Site Üretici — AI ile Web Siteni Yap</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #1e1e2e;
+      --accent: #7c6af7;
+      --accent2: #f76a8c;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --success: #4ade80;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 20% 20%, rgba(124,106,247,0.08) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 80%, rgba(247,106,140,0.06) 0%, transparent 50%);
+      animation: bgshift 12s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes bgshift {
+      0% { transform: translate(0,0) rotate(0deg); }
+      100% { transform: translate(2%, 2%) rotate(3deg); }
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 60px 20px 40px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(32px, 6vw, 64px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent) 70%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 17px;
+      font-weight: 300;
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 640px;
+      margin: 0 auto 48px;
+      padding: 0 24px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .progress-count {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+      width: 0%;
+    }
+
+    /* Question card */
+    .card-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 24px 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.5;
+    }
+
+    .question-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 24px;
+      letter-spacing: -0.5px;
+    }
+
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      padding: 16px 18px;
+      resize: none;
+      min-height: 110px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,106,247,0.12);
+    }
+
+    textarea::placeholder { color: var(--muted); }
+
+    /* API key card */
+    .api-card {
+      background: rgba(124,106,247,0.06);
+      border: 1px solid rgba(124,106,247,0.2);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .api-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .api-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .api-input:focus { border-color: var(--accent); }
+    .api-input::placeholder { color: var(--muted); }
+
+    .api-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .api-hint a { color: var(--accent); text-decoration: none; }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      padding: 14px 28px;
+      transition: all 0.2s;
+      letter-spacing: -0.3px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #9b8dff);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(124,106,247,0.35);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: var(--border);
+      color: var(--muted);
+      padding: 14px 20px;
+    }
+
+    .btn-secondary:hover { background: #2a2a3e; color: var(--text); }
+
+    /* Loading */
+    .loading-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .loading-screen.aktif { display: flex; }
+
+    .spinner {
+      width: 56px; height: 56px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .loading-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .loading-step {
+      font-size: 14px;
+      color: var(--muted);
+      transition: color 0.3s;
+    }
+
+    .loading-step.aktif { color: var(--accent); }
+    .loading-step.tamam { color: var(--success); }
+
+    /* Result */
+    .result-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      padding: 24px;
+    }
+
+    .result-screen.aktif { display: flex; }
+
+    .result-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .result-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      text-align: center;
+    }
+
+    .result-subtitle {
+      color: var(--muted);
+      text-align: center;
+      font-size: 16px;
+      max-width: 360px;
+      line-height: 1.6;
+    }
+
+    .result-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #22c55e);
+      color: #000;
+      font-weight: 800;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      transition: all 0.2s;
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(74,222,128,0.3);
+    }
+
+    .btn-preview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-align: center;
+      display: block;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-preview:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Slide animation */
+    .card.slide-out {
+      animation: slideOut 0.3s forwards;
+    }
+
+    .card.slide-in {
+      animation: slideIn 0.4s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+
+    @keyframes slideOut {
+      to { transform: translateX(-40px); opacity: 0; }
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(40px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Dot indicators */
+    .dots {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all 0.3s;
+    }
+
+    .dot.done { background: var(--accent); width: 18px; border-radius: 3px; }
+    .dot.current { background: var(--accent2); transform: scale(1.2); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <span class="logo-text">SiteÜretici</span>
+  </div>
+  <h1>Web siteni<br/>AI ile yap</h1>
+  <p class="subtitle">10 soruyu yanıtla, birkaç saniyede profesyonel siteniz hazır olsun.</p>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span class="progress-label">İlerleme</span>
+    <span class="progress-count" id="progressCount">1 / 10</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="card-wrap">
+  <div class="card" id="card">
+    <div class="question-num" id="qNum">SORU 01</div>
+    <div class="question-text" id="qText"></div>
+    <textarea id="qAnswer" rows="4" placeholder=""></textarea>
+
+    <div class="api-card" id="apiCard" style="display:none">
+      <div class="api-label">🔑 Groq API Anahtarı</div>
+      <input type="password" class="api-input" id="apiKey" placeholder="gsk_xxxxxxxxxxxx"/>
+      <p class="api-hint">Ücretsiz al: <a href="https://console.groq.com" target="_blank">console.groq.com</a></p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btnGeri" onclick="geri()" style="display:none">← Geri</button>
+      <button class="btn btn-primary" id="btnIleri" onclick="ileri()">Devam Et →</button>
+    </div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+</div>
+
+<!-- Loading -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="spinner"></div>
+  <div class="loading-title">Site üretiliyor...</div>
+  <div class="loading-steps">
+    <div class="loading-step aktif" id="step1">✦ Cevapların analiz ediliyor</div>
+    <div class="loading-step" id="step2">✦ Tasarım konsepti oluşturuluyor</div>
+    <div class="loading-step" id="step3">✦ HTML/CSS/JS yazılıyor</div>
+    <div class="loading-step" id="step4">✦ Son rötuşlar yapılıyor</div>
+  </div>
+</div>
+
+<!-- Result -->
+<div class="result-screen" id="resultScreen">
+  <div class="result-icon">🎉</div>
+  <div class="result-title">Siteniz hazır!</div>
+  <p class="result-subtitle">Profesyonel web siteniz oluşturuldu. İndirip Netlify'a yükleyebilirsiniz.</p>
+  <div class="result-btns">
+    <a href="/indir" class="btn-success">⬇ index.html İndir</a>
+    <a href="#" class="btn-preview" id="btnOnizleme" onclick="onizlemeAc()">👁 Önizle</a>
+    <a href="#" class="btn-preview" onclick="location.reload()">↺ Yeniden Başla</a>
+  </div>
+</div>
+
+<script>
+  const sorular = {{ sorular | tojson }};
+  let mevcutSoru = 0;
+  let cevaplar = {};
+  let uretilenmHTML = "";
+
+  function dotsOlustur() {
+    const dots = document.getElementById("dots");
+    dots.innerHTML = "";
+    for (let i = 0; i < sorular.length; i++) {
+      const d = document.createElement("div");
+      d.className = "dot" + (i < mevcutSoru ? " done" : i === mevcutSoru ? " current" : "");
+      dots.appendChild(d);
+    }
+  }
+
+  function goster() {
+    const s = sorular[mevcutSoru];
+    document.getElementById("qNum").textContent = `SORU ${String(mevcutSoru + 1).padStart(2,"0")}`;
+    document.getElementById("qText").textContent = s.soru;
+    document.getElementById("qAnswer").placeholder = s.placeholder;
+    document.getElementById("qAnswer").value = cevaplar[s.id] || "";
+    document.getElementById("btnGeri").style.display = mevcutSoru > 0 ? "block" : "none";
+    document.getElementById("btnIleri").textContent = mevcutSoru === sorular.length - 1 ? "🚀 Siteyi Üret!" : "Devam Et →";
+    document.getElementById("apiCard").style.display = mevcutSoru === sorular.length - 1 ? "block" : "none";
+    document.getElementById("progressCount").textContent = `${mevcutSoru + 1} / ${sorular.length}`;
+    document.getElementById("progressFill").style.width = `${((mevcutSoru + 1) / sorular.length) * 100}%`;
+    dotsOlustur();
+    const card = document.getElementById("card");
+    card.classList.remove("slide-out");
+    void card.offsetWidth;
+    card.classList.add("slide-in");
+    setTimeout(() => card.classList.remove("slide-in"), 400);
+    document.getElementById("qAnswer").focus();
+  }
+
+  function ileri() {
+    const cevap = document.getElementById("qAnswer").value.trim();
+    const s = sorular[mevcutSoru];
+    if (!cevap) {
+      document.getElementById("qAnswer").style.borderColor = "#f76a8c";
+      setTimeout(() => document.getElementById("qAnswer").style.borderColor = "", 1000);
+      return;
+    }
+    cevaplar[s.id] = cevap;
+
+    if (mevcutSoru === sorular.length - 1) {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      if (!apiKey) {
+        document.getElementById("apiKey").style.borderColor = "#f76a8c";
+        setTimeout(() => document.getElementById("apiKey").style.borderColor = "", 1000);
+        return;
+      }
+      siteUret(apiKey);
+      return;
+    }
+
+    const card = document.getElementById("card");
+    card.classList.add("slide-out");
+    setTimeout(() => { mevcutSoru++; goster(); }, 280);
+  }
+
+  function geri() {
+    if (mevcutSoru === 0) return;
+    const card = document.getElementById("card");
+    card.classList.add("slide-out");
+    setTimeout(() => { mevcutSoru--; goster(); }, 280);
+  }
+
+  async function siteUret(apiKey) {
+    document.getElementById("loadingScreen").classList.add("aktif");
+    const steps = ["step1","step2","step3","step4"];
+    let si = 0;
+    const interval = setInterval(() => {
+      if (si > 0) document.getElementById(steps[si-1]).classList.replace("aktif","tamam");
+      if (si < steps.length) { document.getElementById(steps[si]).classList.add("aktif"); si++; }
+      else clearInterval(interval);
+    }, 2200);
+
+    try {
+      const res = await fetch("/uret", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cevaplar, api_key: apiKey })
+      });
+      const data = await res.json();
+      clearInterval(interval);
+      if (data.hata) { alert("Hata: " + data.hata); document.getElementById("loadingScreen").classList.remove("aktif"); return; }
+      uretilenmHTML = data.html;
+      document.getElementById("loadingScreen").classList.remove("aktif");
+      document.getElementById("resultScreen").classList.add("aktif");
+    } catch(e) {
+      clearInterval(interval);
+      alert("Bir hata oluştu: " + e.message);
+      document.getElementById("loadingScreen").classList.remove("aktif");
+    }
+  }
+
+  function onizlemeAc() {
+    const w = window.open();
+    w.document.write(uretilenmHTML);
+    w.document.close();
+  }
+
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && e.ctrlKey) ileri(); });
+
+  goster();
+</script>
+</body>
+</html>
